@@ -13,7 +13,7 @@ export default function Posts({ src }) {
 
       {src.map((post) => (
         <Link
-          to={`/post/${post.id}`}
+          to={`/posts/${post.id}`}
           key={post.id}
           className="grid grid-cols-[200px_1fr] gap-4 border-b border-[#e5e7eb] max-w-3xl mx-auto"
         >
