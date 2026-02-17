@@ -9,8 +9,8 @@ export default function App({ src }) {
     <BrowserRouter>
       <Header />
       <Routes>
-        <Route path="/" element={<Posts src={src} />} />
-        <Route path="/posts/:id" element={<PostsDetail src={src} />} />
+        <Route path="/" element={<Posts />} />
+        <Route path="/posts/:id" element={<PostsDetail />} />
       </Routes>
     </BrowserRouter>
   );

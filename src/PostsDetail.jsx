@@ -1,30 +1,35 @@
 import { useParams, Link } from "react-router-dom";
 import "./App.css";
 import "./index.css";
+import { formatDate } from "./utils/formatDate";
+import { useState } from "react";
+import { useEffect } from "react";
 
-export default function PostsDetail({ src }) {
+export default function PostsDetail() {
   const { id } = useParams();
+  const [error, setError] = useState(null);
+  const [post, setPostDetail] = useState({});
 
-  // idに該当する記事を探す
-  const post = src.find((p) => p.id === Number(id));
+  useEffect(() => {
+    const fetcher = async () => {
+      try {
+        const res = await fetch(
+          `https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts/${id}`,
+        );
+        const data = await res.json();
+        setPostDetail(data.post);
+      } catch (e) {
+        console.log(e);
+        setError("エラーが発生しました");
+      }
+    };
 
-  //undefinedの時の処理
-  if (!post) {
-    return (
-      <div className="max-w-3xl mx-auto bg-white p-8">
-        <p className="text-red-600">記事が見つかりませんでした</p>
-        <Link to="/" className="text-blue-600">
-          一覧へ戻る
-        </Link>
-      </div>
-    );
+    fetcher();
+  }, [id]);
+
+  if (error) {
+    return <p>{error}</p>;
   }
-
-  // formatDate関数を追加
-  const formatDate = (createdAt) => {
-    const date = new Date(createdAt);
-    return date.toLocaleDateString("ja-JP");
-  };
 
   return (
     <div className="max-w-3xl mx-auto bg-white">
