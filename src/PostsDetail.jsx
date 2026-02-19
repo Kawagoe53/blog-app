@@ -9,6 +9,7 @@ export default function PostsDetail() {
   const { id } = useParams();
   const [error, setError] = useState(null);
   const [post, setPostDetail] = useState({});
+  const [isLoading, setIsLoading] = useState(true); //読み込み中の状態管理
 
   useEffect(() => {
     const fetcher = async () => {
@@ -18,17 +19,33 @@ export default function PostsDetail() {
         );
         const data = await res.json();
         setPostDetail(data.post);
+        setIsLoading(false);
       } catch (e) {
         console.log(e);
         setError("エラーが発生しました");
+        setIsLoading(false);
       }
     };
 
     fetcher();
   }, [id]);
 
+  if (isLoading) {
+    return (
+      <div className="max-w-3xl mx-auto p-8">
+        <p>ローディング中...</p>
+      </div>
+    );
+  }
   if (error) {
-    return <p>{error}</p>;
+    return (
+      <div className="max-w-3xl mx-auto bg-white p-8">
+        <p className="text-red-600">{error}</p>
+        <Link to="/" className="text-blue-600">
+          一覧へ戻る
+        </Link>
+      </div>
+    );
   }
 
   return (
