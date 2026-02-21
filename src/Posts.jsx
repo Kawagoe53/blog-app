@@ -1,17 +1,59 @@
 import { Link } from "react-router-dom";
 import "./App.css";
+import { formatDate } from "./utils/formatDate";
+import { useState } from "react";
+import { useEffect } from "react";
 
-export default function Posts({ src }) {
-  const formatDate = (createdAt) => {
-    const date = new Date(createdAt);
-    return date.toLocaleDateString("ja-JP");
-  };
+export default function Posts() {
+  const [posts, setPosts] = useState([]); //データの保持するためにpostsという空箱を用意する
+  const [error, setError] = useState(null); //最初はエラーないからnull
+  const [isLoading, setIsLoading] = useState(true); //読み込み中の状態管理
 
+  useEffect(() => {
+    const fetcher = async () => {
+      // useEffectに直接asyncをつけるとPromiseが返ってきてしまうため、
+      // 中にasync関数を定義して呼び出す
+      try {
+        //tryの中でうまくいかなかったらcatchの処理に映る
+        const res = await fetch(
+          //情報を取得(まだ封筒状態で中身は見えない)
+          "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/posts",
+        );
+        const data = await res.json(); //resをjsオブジェクトに変換
+        setPosts(data.posts); //dataをpostsに入れてデータを保持する。
+        setIsLoading(false); //
+      } catch (e) {
+        //eにはエラー情報が入っている、
+        console.log(e); //開発者様のエラー表示
+        setError("エラーが発生しました"); //ユーザー用のエラー表示
+        setIsLoading(false); //
+      }
+    };
+
+    fetcher(); //関数を実行
+  }, []);
+  if (isLoading) {
+    return (
+      <div className="max-w-3xl mx-auto p-8">
+        <p>ローディング中...</p>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto bg-white p-8">
+        <p className="text-red-600">{error}</p>
+        <Link to="/" className="text-blue-600">
+          一覧へ戻る
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="bg-white min-h-screen min-w-screen">
       <h1 className="text-black flex justify-center">記事一覧</h1>
 
-      {src.map((post) => (
+      {posts.map((post) => (
         <Link
           to={`/posts/${post.id}`}
           key={post.id}
