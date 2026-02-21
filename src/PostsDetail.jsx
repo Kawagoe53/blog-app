@@ -19,10 +19,10 @@ export default function PostsDetail() {
         );
         const data = await res.json();
         setPostDetail(data.post);
-        setIsLoading(false);
       } catch (e) {
         console.log(e);
         setError("エラーが発生しました");
+      } finally {
         setIsLoading(false);
       }
     };
