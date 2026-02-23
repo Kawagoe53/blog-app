@@ -26,7 +26,8 @@ export default function Posts() {
         //eにはエラー情報が入っている、
         console.log(e); //開発者様のエラー表示
         setError("エラーが発生しました"); //ユーザー用のエラー表示
-        setIsLoading(false); //
+      } finally {
+        setIsLoading(false);
       }
     };
 
