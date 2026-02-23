@@ -1,41 +1,33 @@
 import "./App.css";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 export default function ContactForm() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  //「今送信中かどうか」を示す旗（フラグ）
-  //最初は送信してないので`false`がスタートとして自然
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting }, //isSubmitting取り出すだけでtrue/false自動でしてくれる
   } = useForm();
 
   const onSubmit = async (data) => {
-    setIsSubmitting(true); //送信中フラグ立てる
-
-    fetch(
-      "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/contacts",
-      {
-        method: "POST", //送信するモード
-        headers: { "Content-Type": "application/json" }, //送り状,受け取り側への中身の説明
-        body: JSON.stringify(data), // 通信で送れるのは文字列だけ！
-        // なのでJSON.stringifyで文字列に変換する
-      },
-    )
-      .then(() => {
-        alert("送信しました");
-        reset();
-      })
-      .catch((error) => {
-        console.error(error);
-        alert("送信に失敗しました");
-      })
-      .finally(() => {
-        setIsSubmitting(false);
-      });
+    console.log(data);
+    try {
+      await fetch(
+        //awaitはfetchの結果（サーバーからのレスポンス）が返ってくるまで次の行に進まずに待つ
+        "https://1hmfpsvto6.execute-api.ap-northeast-1.amazonaws.com/dev/contacts",
+        {
+          method: "POST", //送信するモード
+          headers: { "Content-Type": "application/json" }, //送り状,受け取り側への中身の説明
+          body: JSON.stringify(data), // 通信で送れるのは文字列だけ！
+          // なのでJSON.stringifyで文字列に変換する
+        },
+      );
+      alert("送信しました");
+      reset();
+    } catch (error) {
+      console.error(error);
+      alert("送信に失敗しました");
+    }
   };
 
   return (
@@ -76,7 +68,13 @@ export default function ContactForm() {
               id="email"
               type="email"
               disabled={isSubmitting}
-              {...register("email", { required: "入力必須" })}
+              {...register("email", {
+                required: "入力必須",
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: "正しいメールアドレスを入力してください",
+                },
+              })}
               className="w-full border border-gray-200 rounded px-3 py-2 text-gray-900 focus:outline-none focus:border-gray-400 transition-colors"
             />
             {errors.email && (
